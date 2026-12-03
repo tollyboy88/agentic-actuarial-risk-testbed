@@ -1,0 +1,30 @@
+name: BAJ practitioner checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Run frozen-output and practitioner tests
+        run: python -m pytest -q tests/test_practitioner.py tests/test_naaj_reproduction.py tests/test_reviewer_revision_regressions.py
+      - name: Regenerate BAJ figures from frozen outputs
+        run: python scripts/build_baj_figures.py
+      - name: Check BAJ TIFF artefacts
+        run: |
+          test $(find papers/paper1_baj/figures -name 'Figure_*.tiff' | wc -l) -eq 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baj-publication-figures
+          path: papers/paper1_baj/figures/Figure_*.tiff
+          if-no-files-found: error
