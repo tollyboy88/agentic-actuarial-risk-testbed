@@ -22,6 +22,19 @@ def _money(value: float) -> str:
     return f"GBP {value:,.0f}"
 
 
+def _save_publication_figure(figures: Path, stem: str) -> None:
+    """Save a screen copy and a high-resolution TIFF suitable for journal upload."""
+    plt.tight_layout()
+    plt.savefig(figures / f"{stem}.png", dpi=180, bbox_inches="tight")
+    plt.savefig(
+        figures / f"{stem}.tiff",
+        dpi=900,
+        bbox_inches="tight",
+        pil_kwargs={"compression": "tiff_lzw"},
+    )
+    plt.close()
+
+
 def build_report(config: SimulationConfig) -> Path:
     output = config.output_dir
     runs = pd.read_parquet(output / "runs.parquet")
@@ -58,19 +71,19 @@ def build_report(config: SimulationConfig) -> Path:
     plt.xticks(range(1, 7), [f"S{i}" for i in range(1, 7)])
     plt.ylabel("Median amplification (capped at 100 for display)")
     plt.xlabel("Workflow stage")
-    plt.tight_layout(); plt.savefig(figures / "fig1_error_propagation.png", dpi=180); plt.close()
+    _save_publication_figure(figures, "fig1_error_propagation")
 
     plt.figure(figsize=(10, 5))
     plot = fault_runs.assign(abs_relative_error=fault_runs["paired_final_error"].abs() + 1e-10)
     sns.violinplot(data=plot, x="topology", y="abs_relative_error", inner="quartile", cut=0)
     plt.yscale("log"); plt.xticks(rotation=25, ha="right")
     plt.ylabel("Absolute paired final error (log scale)")
-    plt.tight_layout(); plt.savefig(figures / "fig2_error_by_topology.png", dpi=180); plt.close()
+    _save_publication_figure(figures, "fig2_error_by_topology")
 
     heat = fault_runs.pivot_table(index="fault_type", columns="injection_stage", values="detected", aggfunc="mean")
     plt.figure(figsize=(8, 5)); sns.heatmap(heat, vmin=0, vmax=1, annot=True, fmt=".2f", cmap="viridis")
     plt.xlabel("Injection stage"); plt.ylabel("Fault type")
-    plt.tight_layout(); plt.savefig(figures / "fig3_detection_heatmap.png", dpi=180); plt.close()
+    _save_publication_figure(figures, "fig3_detection_heatmap")
 
     cap_plot = capital.loc[capital["topology"].str.startswith("T5_HUMAN_K")].copy()
     cap_plot["checkpoints"] = cap_plot["topology"].str.extract(r"K(\d+)").astype(int)
@@ -78,11 +91,11 @@ def build_report(config: SimulationConfig) -> Path:
     plt.figure(figsize=(8, 5)); sns.lineplot(data=cap_plot, x="checkpoints_removed", y="var_995", marker="o")
     plt.xticks([0, 1, 2, 3]); plt.ylabel("Scenario-conditioned VaR 99.5% (GBP)")
     plt.xlabel("Human checkpoints removed from three-checkpoint design")
-    plt.tight_layout(); plt.savefig(figures / "fig4_capital_by_topology.png", dpi=180); plt.close()
+    _save_publication_figure(figures, "fig4_capital_by_topology")
 
     plt.figure(figsize=(9, 5)); sns.lineplot(data=systemic, x="rho", y="var_995_sector", hue="topology", marker="o")
     plt.ylabel("Sector VaR 99.5% (GBP)"); plt.xlabel("Prescribed cross-firm dependence (rho)")
-    plt.tight_layout(); plt.savefig(figures / "fig5_systemic_tail.png", dpi=180); plt.close()
+    _save_publication_figure(figures, "fig5_systemic_tail")
 
     selected = optimisation.loc[optimisation["selected"]].iloc[0]
     worst = fault_runs.loc[fault_runs["paired_final_delta"].abs().idxmax()]

@@ -30,6 +30,9 @@ For the larger demonstration, replace `smoke.yaml` with `scaled.yaml`. `full.yam
 - `tables/`: severity, capital, systemic stress, and optimization outputs
 - `figures/`: publication-oriented figures
 - `REPORT.md`: ORSA-oriented interpretation and evidential boundary
+- `PRACTITIONER_GUIDE.md`: eight-step control-testing guide for actuarial teams
+- `tables/practitioner_framework.*`: implementation checklist and evidence map
+- `tables/practitioner_control_summary.*`: control evidence separated into detection, silent failure and unresolved error
 - `outputs/reviewer_revision/`: CLRD2025 validation, sensitivity, ranking-stability, and ablation results
 
 The random seed, resolved configuration, source inventories, and data-readiness/gap reports make each experiment replayable.
@@ -40,7 +43,20 @@ The local AAT Control Room is in `dashboard/`. It displays the verified result s
 
 See `dashboard/README.md` for installation and VS Code launch instructions. With the existing environment, use **Terminal → Run Task → AAT: Launch Dashboard**, then open `http://localhost:3000`.
 
+## Practitioner control-testing workflow
 
-The open dataset is shared through [Zenodo](https://doi.org/10.5281/zenodo.22821051). 
+Generate the practitioner evidence pack from an existing publication run with:
 
+```powershell
+.venv\Scripts\aat-sim practitioner --config configs\baj_final.yaml
+```
 
+The practitioner layer does **not** change the experiment or claim production failure rates. It translates the frozen run outputs into an eight-step workflow covering intended use, clean reference, fault catalogue, control and recovery mapping, paired testing, residual-error measurement, sensitivity/ablation, and decision documentation. The guide includes an explicit evidential boundary so scenario capital is not misread as insurer regulatory capital.
+
+Reproduce the BAJ-oriented experiment, robustness analyses, practitioner pack and publication figures with:
+
+```powershell
+python scripts/reproduce_baj.py
+```
+
+The open dataset is shared through [Zenodo](https://doi.org/10.5281/zenodo.22821051).
