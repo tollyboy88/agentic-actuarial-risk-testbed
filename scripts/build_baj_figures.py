@@ -11,9 +11,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "outputs" / "baj_final"
 if not (OUTPUT / "runs.parquet").exists() or not (OUTPUT / "stage_metrics.parquet").exists():
-    # Frozen NAAJ outputs are numerically identical and remain committed as an audit trail.
+    # The retained scaled screening outputs use the same publication design and parameters.
     # This fallback lets CI rebuild BAJ artwork without rerunning the full experiment.
-    OUTPUT = ROOT / "outputs" / "naaj_final"
+    OUTPUT = ROOT / "outputs" / "scaled"
 REVIEW = ROOT / "outputs" / "reviewer_revision" / "tables"
 DEST = ROOT / "papers" / "paper1_baj" / "figures"
 
