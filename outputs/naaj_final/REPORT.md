@@ -1,4 +1,4 @@
-# Agentic actuarial workflow simulation — results
+# Agentic actuarial workflow simulation - results
 
 ## Decision summary
 
